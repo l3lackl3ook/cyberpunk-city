@@ -1,0 +1,14 @@
+.DS_Store
+Thumbs.db
+.env
+.env.*
+node_modules/
+.vscode/
+.idea/
+.vercel/
+.wrangler/
+*.log
+*.pem
+*.key
+*.p12
+*storage_state*.json
