@@ -1,0 +1,35 @@
+{
+ "speed": {
+  "walk": 1.55,
+  "run": 3.9,
+  "sprint": 6.6
+ },
+ "grip": {
+  "at": [
+   -0.302,
+   0.89,
+   -0.01461
+  ],
+  "fingers": [
+   0.02383,
+   -0.97102,
+   0.23782
+  ],
+  "thumb": [
+   0.5889,
+   0.20587,
+   0.78155
+  ]
+ },
+ "tails": [
+  "tailF1.L",
+  "tailF2.L",
+  "tailB1.L",
+  "tailB2.L",
+  "tailF1.R",
+  "tailF2.R",
+  "tailB1.R",
+  "tailB2.R"
+ ],
+ "height": 1.9
+}

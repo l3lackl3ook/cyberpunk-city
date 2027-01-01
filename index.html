@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>กรุงใหม่ไม่มีเช้า · Cyberpunk City</title>
+<meta name="claude:search" content="เกมผจญภัยสามมิติในเบราว์เซอร์ เล่นเป็นคราม ช่างซ่อมนาฬิกาในเมืองนีออนที่ฝนตกมาเจ็ดปีและไม่เคยถึงหกโมงเช้า ตามเก็บเฟืองความจำ สู้โดรนร่ม ขับเรือหางบินได้ แล้วเลือกฉากจบหนึ่งในสองแบบ A third-person browser game about a clockwork repairer in a rainy Thai neon city, with two endings.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#12172b">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="ภาพเมืองกรุงใหม่"></canvas>
+
+<div id="ui">
+  <div id="touch" class="touch" hidden>
+    <div id="field" class="field"></div>
+    <div id="stick" class="stick" aria-hidden="true"><i></i></div>
+    <div class="pads" id="pads">
+      <button type="button" class="pad pad-main" data-key="fire" aria-label="โจมตี"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="5"/></svg></button>
+      <button type="button" class="pad" data-key="dodge" data-for="walk" aria-label="หลบ"><svg viewBox="0 0 24 24"><path d="M5 17c5 1 10-1 13-9M18 8l-5 1M18 8l1 5"/></svg></button>
+      <button type="button" class="pad" data-key="swap" data-for="walk" aria-label="สลับอาวุธ"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></button>
+      <button type="button" class="pad" data-key="arm" aria-label="แขนกล"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.6"/><path d="M12 7.6V13a4 4 0 1 1-4 4"/></svg></button>
+      <button type="button" class="pad" data-key="dodge" data-for="ship" aria-label="บินขึ้น"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg></button>
+      <button type="button" class="pad" data-key="sink" data-for="ship" aria-label="บินลง"><svg viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></svg></button>
+      <button type="button" class="pad" data-key="sprint" data-for="ship" aria-label="เร่งเครื่อง"><svg viewBox="0 0 24 24"><path d="M5 7l5 5-5 5M12 7l5 5-5 5"/></svg></button>
+    </div>
+  </div>
+
+  <div id="hud" class="hud" hidden>
+    <section id="ticket" class="ticket" aria-live="polite">
+      <p class="ticket-top"><span id="ticket-no"></span><b id="ticket-title"></b></p>
+      <p id="ticket-goal" class="ticket-goal"></p>
+      <p id="ticket-count" class="ticket-count" hidden></p>
+      <div id="ticket-bar" class="ticket-bar" hidden><i></i></div>
+    </section>
+    <div class="watch"><canvas id="map" width="320" height="320" role="img" aria-label="นาฬิกาพก แสดงแผนที่ เข็มทิศ และพลังชีวิต"></canvas></div>
+    <button id="stop" class="stop" type="button" aria-label="พักเกม"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <p id="kit" class="kit" hidden><b></b><span></span></p>
+    <button id="prompt" class="prompt" type="button" hidden><kbd>E</kbd><span></span></button>
+    <div id="beacon" class="beacon" hidden><i></i><b></b></div>
+    <div id="hook" class="hook" hidden><i></i><kbd>F</kbd></div>
+    <div id="reticle" class="reticle" hidden></div>
+    <p id="hint" class="hint" hidden></p>
+  </div>
+  <p id="toast" class="toast" role="status" hidden></p>
+
+  <section id="talk" class="talk" role="dialog" aria-label="บทสนทนา" hidden>
+    <div id="talk-face" class="talk-face" aria-hidden="true"></div>
+    <div class="talk-body">
+      <p class="talk-who"><b id="talk-name"></b><span id="talk-role"></span></p>
+      <p class="talk-text"><span id="talk-said"></span><span id="talk-rest" class="talk-rest" aria-hidden="true"></span></p>
+      <p id="talk-live" class="only-voice" aria-live="polite"></p>
+    </div>
+    <div class="talk-keys">
+      <button id="talk-skip" type="button" class="quiet">ข้าม</button>
+      <button id="talk-next" type="button" class="next">ต่อไป<kbd>E</kbd></button>
+    </div>
+  </section>
+
+  <section id="title" class="title">
+    <div class="title-name">
+      <h1>กรุงใหม่<br>ไม่มีเช้า</h1>
+      <p lang="en">Cyberpunk City</p>
+    </div>
+    <div id="wind" class="wind" role="progressbar" aria-label="กำลังเปิดเมือง" aria-valuemin="0" aria-valuemax="100">
+      <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/><path class="wind-hour" d="M32 32L46 41"/><path id="wind-hand" class="wind-minute" d="M32 32V9"/><circle class="wind-pin" cx="32" cy="32" r="2.5"/></svg>
+      <p>กำลังไขลานเมือง</p>
+    </div>
+    <nav id="title-menu" class="menu" hidden>
+      <button type="button" data-do="continue">เล่นต่อ<small id="saved"></small></button>
+      <button type="button" data-do="new">เริ่มเรื่องใหม่</button>
+      <button type="button" data-do="settings">ตั้งค่า</button>
+    </nav>
+    <p id="fail" class="fail" role="alert" hidden></p>
+  </section>
+
+  <section id="pause" class="plate" role="dialog" aria-label="พักเกม" hidden>
+    <h2>พักเกม</h2>
+    <nav class="menu">
+      <button type="button" data-do="resume">เล่นต่อ</button>
+      <button type="button" data-do="settings">ตั้งค่า</button>
+      <button type="button" data-do="retry">เริ่มจากจุดล่าสุด</button>
+      <button type="button" data-do="home">กลับหน้าแรก</button>
+    </nav>
+    <dl id="keys" class="keys">
+      <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>เดิน หรือขับเรือ</dd></div>
+      <div><dt><kbd>Shift</kbd></dt><dd>วิ่ง หรือเร่งเครื่อง</dd></div>
+      <div><dt><kbd>F</kbd></dt><dd>ยิงสายเกี่ยวห่วง กดค้างเพื่อไขลาน</dd></div>
+      <div><dt><kbd>Space</kbd></dt><dd>หลบ ปล่อยสาย หรือบินขึ้น</dd></div>
+      <div><dt><kbd>C</kbd></dt><dd>บินลง</dd></div>
+      <div><dt><kbd>E</kbd></dt><dd>คุย เก็บ ขึ้นเรือ</dd></div>
+      <div><dt><kbd>1</kbd><kbd>2</kbd></dt><dd>ปืนไอน้ำ, ดาบ</dd></div>
+      <div><dt>คลิกซ้าย</dt><dd>ยิง หรือฟัน</dd></div>
+      <div><dt>คลิกขวา</dt><dd>เล็ง</dd></div>
+    </dl>
+  </section>
+
+  <section id="settings" class="plate" role="dialog" aria-label="ตั้งค่า" hidden>
+    <h2>ตั้งค่า</h2>
+    <form id="settings-form">
+      <label class="row">เสียงทั้งหมด<input type="range" name="master" min="0" max="1" step="0.05"></label>
+      <label class="row">เพลง<input type="range" name="music" min="0" max="1" step="0.05"></label>
+      <label class="row">เสียงในเมือง<input type="range" name="effects" min="0" max="1" step="0.05"></label>
+      <label class="row">ความไวกล้อง<input type="range" name="sens" min="0.3" max="2.5" step="0.1"></label>
+      <fieldset class="row"><legend>คุณภาพภาพ</legend>
+        <span class="segments"><label><input type="radio" name="quality" value="low"><span>เบา</span></label><label><input type="radio" name="quality" value="medium"><span>กลาง</span></label><label><input type="radio" name="quality" value="high"><span>สวยสุด</span></label></span>
+      </fieldset>
+      <label class="row">ลดการเคลื่อนไหวของจอ<input type="checkbox" name="calm"></label>
+    </form>
+    <nav class="menu"><button type="button" data-do="back">เสร็จแล้ว</button></nav>
+  </section>
+
+  <section id="choice" class="plate" role="dialog" aria-label="ตัดสินใจ" hidden>
+    <h2 id="choice-title"></h2>
+    <p id="choice-text"></p>
+    <nav class="menu">
+      <button type="button" data-do="yes" id="choice-yes"></button>
+      <button type="button" data-do="no">ขอคิดก่อน</button>
+    </nav>
+  </section>
+
+  <section id="end" class="end" role="dialog" aria-label="ตอนจบ" hidden>
+    <p class="end-time">06:00</p>
+    <h2 id="end-title"></h2>
+    <p id="end-text"></p>
+    <nav class="menu">
+      <button type="button" data-do="rewind">ย้อนไปเลือกอีกครั้ง</button>
+      <button type="button" data-do="home">กลับหน้าแรก</button>
+    </nav>
+  </section>
+</div>
+<script defer src="/analytics.js"></script>
+<script defer src="game.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
